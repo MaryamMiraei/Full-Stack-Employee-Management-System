@@ -2,15 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 import { useRouter } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import useLogin from "../hooks/useLogin";
-import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
-import i18n from "@/i18n";
 import Link from "next/link";
 import { useAuth } from "@/contexts/hooks/useAuth";
 import { toast } from "react-toastify";
@@ -33,41 +30,37 @@ const demoAccounts = {
 const LoginForm = ({ role }: ILoginFormProps) => {
   const [isShowPassword, setIsShowPassword] = useState(false);
 
-  const { t } = useTranslation();
   const router = useRouter();
+  const { refreshSession } = useAuth();
 
+  const { mutate: login, isPending } = useLogin();
 
-  useEffect(() => {
-    const sessionExpired = sessionStorage.getItem("session-expired");
-
-    if (sessionExpired) {
-      toast.warning("Your session has expired. Please log in again.");
-
-      sessionStorage.removeItem("session-expired");
-    }
-  }, []);
-
-  const { mutate: login, isPending, isError, error } = useLogin();
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors },
   } = useForm<ILoginRequest>({
     defaultValues: demoAccounts[role],
   });
 
   useEffect(() => {
-    reset(demoAccounts[role]);
-  }, [role, reset]);
+    const sessionExpired = sessionStorage.getItem("session-expired");
 
-  const { refreshSession } = useAuth();
+    if (sessionExpired) {
+      toast.warning("Your session has expired. Please log in again.");
+      sessionStorage.removeItem("session-expired");
+    }
+  }, []);
+
+
 
   const handleLogin = (data: ILoginRequest) => {
     login(
-      { ...data, role_type: `${role}` },
+      { ...data, role_type: role },
       {
         onSuccess: async (response) => {
+          toast.success("Login successful!");
+
           await refreshSession();
 
           if (response.user.role === "admin") {
@@ -76,21 +69,25 @@ const LoginForm = ({ role }: ILoginFormProps) => {
             router.replace("/employee/dashboard");
           }
         },
+
+        onError: () => {
+          toast.error("Invalid email or password.");
+        },
       },
     );
   };
+
   return (
     <div className="w-full md:w-1/2 relative overflow-y-auto min-h-screen">
-      <div className="p-5 flex justify-end">
-        {/* <LanguageSwitcher /> */}
-      </div>
+      <div className="p-5 flex justify-end" />
+
       <div
-        className=" flex flex-col items-center justify-center p-2 sm:p-8 lg:p-12"
-        dir={i18n.language === "fa" ? "rtl" : "ltr"}
+        className="flex flex-col items-center justify-center p-2 sm:p-8 lg:p-12"
+        dir="ltr"
       >
         <div className="w-full max-w-md animate-fade-in">
           <Link
-            href={"/login"}
+            href="/login"
             className="flex items-center gap-2 text-slate-400 hover:text-slate-700 text-sm mb-10 transition-colors"
           >
             <svg
@@ -103,56 +100,58 @@ const LoginForm = ({ role }: ILoginFormProps) => {
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="lucide lucide-arrow-left"
               aria-hidden="true"
             >
-              <path d="m12 19-7-7 7-7"></path>
-              <path d="M19 12H5"></path>
+              <path d="m12 19-7-7 7-7" />
+              <path d="M19 12H5" />
             </svg>
-            {t("login.share.buttonTitle")}
+            Back to portal
           </Link>
+
           <div className="mb-8">
             <h1 className="text-2xl sm:text-3xl font-medium text-zinc-800">
-              {t(`login.${role}.title`)}
+              {role === "admin" ? "Admin Portal" : "Welcome Back"}
             </h1>
+
             <p className="text-slate-500 text-sm sm:text-base mt-2">
-              {t(`login.${role}.description`)}
+              {role === "admin"
+                ? "Sign in to manage the organization"
+                : "Select your portal to securely access the system."}
             </p>
           </div>
+
           <form onSubmit={handleSubmit(handleLogin)} className="space-y-5">
-            {/* Email */}
             <Input
               id="email"
-              label={t(`login.share.email`)}
+              label="Email address"
               type="email"
               dir="ltr"
               placeholder="john@example.com"
               autoComplete="username"
               error={errors.email?.message}
               {...register("email", {
-                required: t(`login.share.errorEmailRequired`),
+                required: "Entering an email address is required.",
                 pattern: {
                   value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                  message: t(`login.share.errorEmailValidation`),
+                  message: "The email is not valid.",
                 },
               })}
             />
 
-            {/* Password */}
             <div className="relative">
               <Input
                 id="password"
-                label={t(`login.share.password`)}
+                label="Password"
                 dir="ltr"
                 type={isShowPassword ? "text" : "password"}
                 placeholder="••••••••"
                 autoComplete="current-password"
                 error={errors.password?.message}
                 {...register("password", {
-                  required: t(`login.share.errorPasswordRequired`),
+                  required: "Entering password is required.",
                   minLength: {
                     value: 6,
-                    message: t(`login.share.errorPasswordValidation`),
+                    message: "The password must be at least 6 characters long.",
                   },
                 })}
               />
@@ -167,20 +166,13 @@ const LoginForm = ({ role }: ILoginFormProps) => {
               </button>
             </div>
 
-            {/* Submit */}
             <Button
               type="submit"
               fullWidth
               disabled={isPending}
               className="min-w-full"
             >
-              {isPending && (
-                <span className="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-              )}
-
-              {isPending
-                ? t("login.share.submitting")
-                : t("login.share.submit")}
+              {isPending ? "Signing in..." : "Sign in"}
             </Button>
           </form>
         </div>

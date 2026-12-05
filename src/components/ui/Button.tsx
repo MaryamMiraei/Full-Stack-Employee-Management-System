@@ -1,9 +1,9 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "danger";
   fullWidth?: boolean;
-  icon?: React.ReactNode;
+  icon?: ReactNode;
 }
 
 const Button = ({
@@ -11,7 +11,7 @@ const Button = ({
   variant = "primary",
   fullWidth = false,
   className = "",
-  type,
+  type = "button",
   icon,
   ...props
 }: ButtonProps) => {
@@ -24,19 +24,20 @@ const Button = ({
 
   return (
     <button
+      {...props}
       type={type}
       className={`
-        disabled:cursor-not-allowed disabled:opacity-50 rounded-sm text-sm tracking-tight px-3 py-2 font-medium drop-shadow-xl cursor-pointer flex items-center gap-2 w-full sm:w-auto justify-center
+        disabled:cursor-not-allowed disabled:opacity-50
+        rounded-sm text-sm tracking-tight px-3 py-2
+        font-medium drop-shadow-xl cursor-pointer
+        flex items-center gap-2 w-full sm:w-auto justify-center
         ${variants[variant]}
         ${fullWidth ? "w-full" : ""}
         ${className}
       `}
-      {...props}
     >
-      <div className="flex items-center gap-2">
-        <div>{icon}</div>
-        <p>{children}</p>
-      </div>
+      {icon}
+      {children}
     </button>
   );
 };
