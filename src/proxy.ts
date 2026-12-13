@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth/token";
 
@@ -17,22 +18,27 @@ export const proxy = async (request: NextRequest) => {
   const isLoginRoute =
     pathname === LOGIN_PATH || pathname.startsWith(`${LOGIN_PATH}/`);
 
-  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isAdminRoute =
+    pathname === "/admin" || pathname.startsWith("/admin/");
 
   const isEmployeeRoute =
     pathname === "/employee" || pathname.startsWith("/employee/");
 
-  // User is not authenticated
+  const isPublicRoute = pathname === "/";
+
+  // Unauthenticated users
   if (!user) {
-    if (isLoginRoute) {
+    if (isLoginRoute || isPublicRoute) {
       return NextResponse.next();
     }
 
-    return NextResponse.redirect(new URL(LOGIN_PATH, request.url));
+    return NextResponse.redirect(
+      new URL(LOGIN_PATH, request.url),
+    );
   }
 
-  // Authenticated user should not access login pages
-  if (isLoginRoute || pathname === "/") {
+  // Authenticated users should access their dashboard
+  if (isLoginRoute || isPublicRoute) {
     return NextResponse.redirect(
       new URL(ROLE_DASHBOARDS[user.role], request.url),
     );
@@ -56,5 +62,7 @@ export const proxy = async (request: NextRequest) => {
 };
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)",
+  ],
 };

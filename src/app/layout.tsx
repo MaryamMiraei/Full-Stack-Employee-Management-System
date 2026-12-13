@@ -32,7 +32,6 @@ export const metadata: Metadata = {
   alternates: {
     canonical: siteUrl,
   },
-
   openGraph: {
     type: "website",
     url: siteUrl,
@@ -41,6 +40,14 @@ export const metadata: Metadata = {
     description:
       "A modern Employee Management System with role-based authentication and employee management.",
     locale: "en_US",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "QuickESM Employee Management System",
+      },
+    ],
   },
 
   twitter: {
