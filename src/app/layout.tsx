@@ -13,9 +13,47 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl =
+  "https://quick-esm-employee-management-system.m-miraei94.workers.dev";
+
 export const metadata: Metadata = {
-  title: "Employee Management System",
-  description: "Employee Management System",
+  metadataBase: new URL(siteUrl),
+
+  title: {
+    default: "QuickESM | Employee Management System",
+    template: "%s | QuickESM",
+  },
+
+  description:
+    "A modern Employee Management System built with Next.js, TypeScript, and Cloudflare D1. Featuring role-based authentication and employee management.",
+
+  applicationName: "QuickESM",
+
+  alternates: {
+    canonical: siteUrl,
+  },
+
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    siteName: "QuickESM",
+    title: "QuickESM | Employee Management System",
+    description:
+      "A modern Employee Management System with role-based authentication and employee management.",
+    locale: "en_US",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "QuickESM | Employee Management System",
+    description:
+      "A modern Employee Management System built with Next.js and Cloudflare D1.",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
